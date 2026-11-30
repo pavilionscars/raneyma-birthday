@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e23d86">
+<title>Happy birthday, Raneyma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@500;700;800&family=Permanent+Marker&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: sweet, loud and a little sour, like a birthday note written in glitter gel pen
+IDEA: a pink board-game map that ends at a cake, inside a 2000s fan-site portal
+PICTURE: live Three.js board with a winding pink road, a chrome heart token, a liquid blob, a crystal grove and the cake at FINISH
+COLOUR and TYPE: cream board, hot pink road, sour purple ink, chrome silver; Shrikhand + Permanent Marker + Nunito
+LAYOUT: fixed 3D board behind; portal tab bar on top; sticker cards on the left (bottom sheet on phones)
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fff4dc,#1c0e2e);--ink:light-dark(#2a1035,#fbeaff);--soft:light-dark(#6d5279,#cdb6e0);--pink:light-dark(#e23d86,#ff5ea4);--purple:light-dark(#5a2aa0,#b892ff);--lilac:light-dark(#ebe1ff,#3d2766);--blush:light-dark(#ffe2ef,#4a1f3f);--card:light-dark(#ffffff,#29173f);--edge:light-dark(#2a1035,#08030f);--tree:light-dark(#5f8f86,#3d7480)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:manipulation}
+.portal{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding:10px max(4vw,16px);background:var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 31c-6-4-9-7-9-10a4.5 4.5 0 0 1 9-1.6 4.5 4.5 0 0 1 9 1.6c0 3-3 6-9 10z' fill='%23fff' fill-opacity='.16'/%3E%3C/svg%3E");border-bottom:3px solid var(--edge)}
+.logo{font:400 30px/1 Shrikhand,cursive;color:#fff;text-decoration:none;text-shadow:3px 3px 0 var(--edge);white-space:nowrap}
+.logo span{font:400 18px "Permanent Marker",cursive;color:#ffe3f1;text-shadow:none;margin-left:3px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs a{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 9px;border:3px solid var(--edge);border-radius:14px;background:var(--card);color:var(--ink);font-weight:800;text-decoration:none;box-shadow:3px 3px 0 var(--edge);transition:transform .15s}
+.tabs a svg{width:24px;height:24px;color:var(--pink);flex:none}
+.tabs a:hover{transform:translateY(-2px)}
+.tabs a[aria-current]{background:var(--edge);color:#fff}.tabs a[aria-current] svg{color:#ffb3d6}
+main{position:relative;z-index:1;flex:1;pointer-events:none}
+.page{position:absolute;inset:0;display:flex;align-items:flex-start;padding:16px max(4vw,16px)}
+.panel{pointer-events:auto;width:min(440px,100%);max-height:100%;overflow-y:auto;padding:18px 14px 16px 4px;display:grid;gap:26px;align-content:start;scrollbar-width:thin}
+.card{position:relative;background:var(--card);border:3px solid var(--edge);border-radius:24px;box-shadow:7px 7px 0 var(--purple);padding:22px 22px 20px}
+.pin{position:absolute;top:-15px;right:26px;width:86px;height:27px;color:var(--soft);transform:rotate(-7deg)}
+.tag{display:inline-block;margin:0 0 8px;padding:2px 12px;border-radius:999px;background:var(--lilac);font:15px "Permanent Marker",cursive;color:var(--purple);transform:rotate(-2deg)}
+h1{margin:0 0 12px;font:400 clamp(40px,5.4vw,58px)/1.04 Shrikhand,cursive;color:var(--pink);text-shadow:3px 3px 0 var(--edge);text-wrap:balance}
+h2{margin:0 0 8px;font:400 clamp(28px,3.2vw,34px)/1.08 Shrikhand,cursive;color:var(--pink);text-wrap:balance}
+h3{margin:0 0 4px;font:400 24px/1.15 "Permanent Marker",cursive;color:var(--purple)}
+p{margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:3px solid var(--edge);border-radius:999px;background:var(--pink);color:#fff;font:800 16px Nunito,sans-serif;text-decoration:none;box-shadow:4px 4px 0 var(--edge);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--edge)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--edge)}
+.btn.alt{background:var(--card);color:var(--ink)}
+.btn:disabled{opacity:.6;cursor:default;transform:none;box-shadow:4px 4px 0 var(--edge)}
+a:focus-visible,button:focus-visible{outline:3px dashed var(--purple);outline-offset:3px}
+.fun-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.fun{display:block;padding:12px 10px;border:3px solid var(--edge);border-radius:16px;text-decoration:none;color:var(--ink);background:var(--blush);transform:rotate(-1.5deg);box-shadow:3px 3px 0 var(--edge);transition:transform .15s}
+.fun:nth-child(2){background:var(--lilac);transform:rotate(1.2deg)}.fun:nth-child(3){background:var(--bg);transform:rotate(-.6deg)}
+.fun:hover{transform:rotate(0) translateY(-3px)}
+.fun b{display:block;font:400 17px/1.15 "Permanent Marker",cursive;color:var(--purple)}
+.fun span{display:block;margin-top:4px;font-size:13px;line-height:1.3;color:var(--soft)}
+.sign{margin:16px 0 0;font-size:13px;color:var(--soft)}
+.roll{display:flex;align-items:center;gap:16px;margin:6px 0 16px}
+.die{width:68px;height:68px;flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:10px;border:3px solid var(--edge);border-radius:16px;background:var(--card);box-shadow:4px 4px 0 var(--pink)}
+.die i{border-radius:50%}.die i.on{background:var(--purple)}
+.die.spin{animation:spin .5s ease}
+@keyframes spin{50%{transform:rotate(200deg) scale(.85)}}
+.stop{padding:14px 16px;border:2px dashed var(--purple);border-radius:16px;background:var(--lilac);margin-bottom:14px}
+.stop p:last-child{margin:0}
+.num{margin:0 0 2px;font-size:13px;font-weight:800;color:var(--soft)}
+.chips{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;min-width:44px;padding:0 10px;border:2px solid var(--edge);border-radius:999px;background:var(--card);color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer}
+.chip:disabled{opacity:.35;cursor:default}
+.chip.here{background:var(--pink);color:#fff}
+.count{margin:6px 0 16px;font:400 30px/1.1 "Permanent Marker",cursive;color:var(--purple)}
+.done{margin:16px 0 0;padding:12px 16px;border-radius:16px;background:var(--blush);font-weight:800}
+.tape{transform:rotate(-1deg);background:repeating-linear-gradient(var(--card) 0 27px,var(--lilac) 27px 28px)}
+.sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.side{margin:0 0 2px;font-size:13px;font-weight:800;color:var(--pink)}
+.tape ol{margin:0;padding-left:20px;font:16px/1.75 "Permanent Marker",cursive}
+.small{margin:12px 0 0;font-size:13px;color:var(--soft)}
+body.no3d main{background:var(--bg)}
+.brand{display:flex;align-items:center;gap:12px}
+.music{width:44px;height:44px;display:grid;place-items:center;border:3px solid var(--edge);border-radius:50%;background:var(--card);color:var(--pink);cursor:pointer;box-shadow:3px 3px 0 var(--edge)}
+.music svg{width:22px;height:22px}.music[aria-pressed=true]{background:var(--edge);color:#ffb3d6}
+.music[aria-pressed=true] svg{animation:bop 1s ease-in-out infinite}@keyframes bop{50%{transform:translateY(-2px) rotate(-8deg)}}
+.intro{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 31c-6-4-9-7-9-10a4.5 4.5 0 0 1 9-1.6 4.5 4.5 0 0 1 9 1.6c0 3-3 6-9 10z' fill='%23fff' fill-opacity='.16'/%3E%3C/svg%3E");transition:opacity .6s}
+.intro.gone{opacity:0;pointer-events:none}
+.envelope{position:relative;width:min(340px,86vw);aspect-ratio:3/2;border:3px solid var(--edge);border-radius:18px;background:#fff4dc;box-shadow:8px 8px 0 var(--edge);cursor:pointer;overflow:hidden;padding:0;font:inherit;color:#2a1035}
+.flap{position:absolute;inset:0 0 auto;height:52%;background:#e6d6ff;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s}
+.envelope.open .flap{transform:rotateX(180deg)}
+.seal{position:absolute;left:50%;top:52%;width:58px;height:58px;margin:-29px 0 0 -29px;display:grid;place-items:center;border-radius:50%;background:#e23d86;border:3px solid #2a1035;color:#fff}
+.seal svg{width:28px;height:28px}
+.to{position:absolute;left:0;right:0;bottom:17%;font:700 30px/1 Caveat,cursive;text-align:center}
+.hint{position:absolute;left:0;right:0;bottom:7%;font-size:13px;font-weight:800;text-align:center;color:#6d5279}
+.envelope:not(.open) .seal{animation:beat 1.4s ease-in-out infinite}@keyframes beat{50%{transform:scale(1.1)}}
+.panel.wide{width:min(600px,100%)}
+.letter{background:repeating-linear-gradient(var(--card) 0 31px,var(--lilac) 31px 32px)}
+.ink{font:500 22px/32px Caveat,cursive}
+.ink p{margin:0 0 32px}
+.wishbox{margin:0 0 32px;padding:0 14px;border-left:4px dotted var(--pink)}
+.wishbox h3{line-height:32px;margin:0}
+.from{font:700 24px/32px Caveat,cursive;color:var(--pink);margin:0 0 20px}
+.tape li.fav{color:var(--pink)}
+.tape li.fav::after{content:" \2665"}
+@media(max-width:760px){.page{align-items:flex-end;padding:8px 10px 10px}.panel{width:100%;max-height:58%}.card{padding:18px 16px;box-shadow:5px 5px 0 var(--purple)}}
+@media(max-width:600px){.portal{padding:8px 12px}.logo{font-size:24px}.tabs{width:100%}.tabs a{flex:1;justify-content:center;padding:4px 8px;font-size:14px}.tabs a svg{width:20px;height:20px}}
+@media(max-width:760px){.page[data-page=letter] .panel{max-height:100%}}
+@media(max-width:420px){.sides{grid-template-columns:1fr}}
+@media(max-width:440px){.tabs a{font-size:13px;padding:4px 6px}.tabs a svg{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<span id="probe" hidden></span>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21C5 16.2 2 12.6 2 8.9 2 6.1 4.2 4 6.9 4c2 0 3.7 1.1 5.1 2.9C13.4 5.1 15.1 4 17.1 4 19.8 4 22 6.1 22 8.9c0 3.7-3 7.3-10 12.1z"/></symbol>
+ <symbol id="i-die" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="currentColor"/><g fill="#fff"><circle cx="8" cy="8" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="16" cy="16" r="1.8"/></g></symbol>
+ <symbol id="i-cake" viewBox="0 0 24 24"><path fill="currentColor" d="M4 13h16v7H4zM6 9h12v4H6zM11.3 6h1.4v3h-1.4zM11.2 3.5c.5-.9.8-1.5.8-1.5s.3.6.8 1.5c.5.9.3 2-.8 2s-1.3-1.1-.8-2z"/></symbol>
+ <symbol id="i-note" viewBox="0 0 24 24"><path fill="currentColor" d="M9 17.5a3 3 0 1 1-2-2.8V5l12-2v11.5a3 3 0 1 1-2-2.8V6.4L9 7.8z"/></symbol>
+ <symbol id="i-letter" viewBox="0 0 24 24"><path fill="currentColor" d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .8v.3l7 5 7-5v-.3z"/></symbol>
+ <symbol id="pin" viewBox="0 0 96 30"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><circle cx="12" cy="15" r="8"/><path d="M18 9.5 76 8.5M18 20.5 70 18"/></g><rect x="68" y="4" width="24" height="18" rx="7" fill="currentColor"/></symbol>
+</svg>
+
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Birthday envelope">
+ <button class="envelope" id="openBtn" type="button"><span class="flap"></span><span class="seal"><svg><use href="#i-heart"/></svg></span><span class="to">For Raneyma</span><span class="hint">Tap to open, sound on</span></button>
+</div>
+<header class="portal">
+ <div class="brand"><a class="logo" href="#home">raneyma<span>.world</span></a><button class="music" id="musicBtn" type="button" aria-pressed="false" aria-label="Music box"><svg><use href="#i-note"/></svg></button></div>
+ <nav class="tabs" aria-label="Pages">
+  <a href="#home" data-to="home"><svg><use href="#i-heart"/></svg>Home</a>
+  <a href="#letter" data-to="letter"><svg><use href="#i-letter"/></svg>Letter</a>
+  <a href="#board" data-to="board"><svg><use href="#i-die"/></svg>Board</a>
+  <a href="#wish" data-to="wish"><svg><use href="#i-cake"/></svg>Wish</a>
+ </nav>
+</header>
+
+<main>
+ <section class="page" data-page="home">
+  <div class="panel">
+   <article class="card">
+    <svg class="pin"><use href="#pin"/></svg>
+    <p class="tag">new level unlocked</p>
+    <h1>happy birthday, raneyma!</h1>
+    <p>Welcome to your world for 1 December: every colour I could find, a plushie at the start line, a dark chocolate stop and a cake parked at the finish. Read your letter first, then roll the die.</p>
+    <div class="row"><a class="btn" href="#letter">Read your letter</a><a class="btn alt" href="#board">Roll the die</a></div>
+    <div class="fun-row">
+     <a class="fun" href="#letter"><b>Letter</b><span>my purest wish for you</span></a>
+     <a class="fun" href="#board"><b>The board</b><span>8 stops, 8 wishes</span></a>
+     <a class="fun" href="#wish"><b>The cake</b><span>candles and the new album</span></a>
+    </div>
+    <p class="sign">Made with love (and too much glitter) by your forever enyico.</p>
+   </article>
+  </div>
+ </section>
+
+ <section class="page" data-page="letter" hidden>
+  <div class="panel wide">
+   <article class="card letter">
+    <svg class="pin"><use href="#pin"/></svg>
+    <p class="tag">1 December</p>
+    <h2>To my Raneyma</h2>
+    <div class="ink">
+     <p>Happy birthday, sayang! Happy birthday, my nyaneyma! Today the whole world got a little more colourful, because today is the day you showed up in it. A card felt way too small for you, so I built you a tiny world and filled it with everything you love: every bright colour I could find, pink everything, a plushie waiting at the start line, a dark chocolate stop (obviously the best stop), and Olivia on the mixtape like she came to your party.</p>
+     <p>I keep thinking about our late-night talks, the ones where we start with one tiny thing and somehow end up talking about everything. I think about us crying laughing over TikTok videos that are not even that funny, and I think about how "kiss" isn't a word anymore, because with us it will always be kicci. And yes, I'm still thinking about Emily, the Barbie in the flannel who looks so engineering, like she's about to fix our wifi and judge our life choices at the same time.</p>
+     <p>You are honestly the purest soul I know. You're lovely and warm in a way that makes everyone around you feel safe, especially me. I love watching you do your nail art like every nail is a tiny painting, and trying a new hairstyle just because you felt like it. I love you on your green motorbike in your pink cardigan like the main character you are, and I love that your weekends mean horror movies with your family. And I will never get over how much you love Loki and Marvel. I'm a little jealous of him, but honestly, I get it.</p>
+     <div class="wishbox">
+      <h3>my purest wish for you</h3>
+      <p>I wish you a year as soft as your plushies and as bright as your favourite colours. I wish you slow mornings, light nights, and laughs so big you can't breathe. I wish you safe rides on your green motorbike, nail colours that turn out exactly how you pictured, scary movies that only scare you a little, dark chocolate that never runs out, and dreams that come true one by one. And every time you doubt yourself, I wish you could see you the way I see you, because then you would never doubt a single thing again.</p>
+     </div>
+     <p>On the days you feel a little sad, even as a girl so in love, I hope you remember that I'm right here. I'll bring snacks, a blanket, your favourite plushie and my whole goofy self, and I'll stay up talking with you for as long as you need.</p>
+     <p>Thank you for letting me love you. Thank you for your laugh, for how excited you get about tiny things, and for turning ordinary days into little parties. Loving you is the easiest, happiest thing I have ever done, and I would choose you on every square of this board, every single time.</p>
+     <p>Now go make your wish on the cake. Mine already came true. It's you. Sending you a thousand kicci.</p>
+    </div>
+    <p class="from">Happy birthday, sayang.<br>Always yours,<br>your forever enyico</p>
+    <div class="row"><a class="btn" href="#board">Play your birthday board</a></div>
+   </article>
+  </div>
+ </section>
+
+ <section class="page" data-page="board" hidden>
+  <div class="panel">
+   <article class="card">
+    <h2>Your year, as a board game</h2>
+    <p>Roll the mini die to move your chrome heart along the pink road. Every stop holds a birthday wish.</p>
+    <div class="roll"><div class="die" id="die" role="img" aria-label="Die showing 1"></div><button class="btn" id="rollBtn" type="button">Roll the die</button></div>
+    <div class="stop" aria-live="polite"><p class="num" id="stopNum"></p><h3 id="stopName"></h3><p id="stopText"></p></div>
+    <ol class="chips" id="chips" aria-label="Stops you have reached"></ol>
+    <div class="row"><a class="btn" id="goCake" href="#wish" hidden>Go to the cake</a><button class="btn alt" id="restart" type="button">Start over</button></div>
+   </article>
+  </div>
+ </section>
+
+ <section class="page" data-page="wish" hidden>
+  <div class="panel">
+   <article class="card">
+    <h2>Make a wish, then blow</h2>
+    <p>Close your eyes, wish for something big, then tap each flame on the cake.</p>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="row"><button class="btn" id="blowAll" type="button">Blow them all out</button><button class="btn alt" id="relight" type="button" hidden>Light them again</button></div>
+    <p class="done" id="done" hidden>Wish sent. It's yours now, so don't tell anyone.</p>
+   </article>
+   <article class="card tape">
+    <svg class="pin"><use href="#pin"/></svg>
+    <h3>the birthday mixtape</h3>
+    <p class="small" style="margin:0 0 10px">you seem pretty sad for a girl so in love, Olivia Rodrigo</p>
+    <div class="sides"><div><p class="side">girl so in love</p><ol id="sideA"></ol></div><div><p class="side">you seem pretty sad</p><ol id="sideB" start="8"></ol></div></div>
+    <div class="row" style="margin-top:14px"><a class="btn" href="https://open.spotify.com/search/honeybee%20olivia%20rodrigo" target="_blank" rel="noopener">Play Honeybee on Spotify</a><a class="btn alt" href="https://www.youtube.com/results?search_query=olivia+rodrigo+honeybee" target="_blank" rel="noopener">YouTube</a></div>
+    <p class="small">Start with Honeybee, then play the rest loud, windows down.</p>
+   </article>
+  </div>
+ </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const STOPS=[
+ {n:'Glitter Gate',t:'Birthday rules start here: you pick the music, the food and the plan.'},
+ {n:'Dark Chocolate Corner',t:'The darkest, fanciest chocolate for the sweetest girl. Yes, this is the best stop.'},
+ {n:'Nail Art Studio',t:'Ten tiny canvases and every colour allowed. Your nails, your art, your rules.'},
+ {n:'Hair Try-On Salon',t:'Braids, curls, a brand-new style just to see how it looks. Spoiler: everything looks good on you.'},
+ {n:'Green Motorbike Road',t:'Pink cardigan on, helmet on, green motorbike ready. Ride safe, look cute, come home with snacks.'},
+ {n:'Plushie Pile Cove',t:'One for every mood, all of them squishy, all of them yours. Hug at least three.'},
+ {n:'Movie Night Den',t:'Weekend horror with the family, lights off, blanket up. Then a Marvel marathon, and yes, extra Loki.'},
+ {n:'Cake Station',t:'You made it round the whole board. Your cake is waiting, so go make a wish.'}
+];
+const SIDE_A=['Drop Dead','Stupid Song','Honeybee','Maggots for Brains','U + Me = <3','My Way','Purple'];
+const SIDE_B=['The Cure','Begged',"What's Wrong with Me",'Less','Expectations','Cigarette Smoke'];
+const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ST=[0,.14,.28,.42,.56,.70,.85,1];
+const CANDLES=5,LAST=STOPS.length-1;
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PAGES=['home','letter','board','wish'];
+let page='home';
+const fx={move(a,b,done){done()},flame(){},party(){}};
+
+$('#sideA').innerHTML=SIDE_A.map(s=>`<li${s==='Honeybee'?' class="fav"':''}>${esc(s)}</li>`).join('');
+$('#sideB').innerHTML=SIDE_B.map(s=>`<li>${esc(s)}</li>`).join('');
+$('#chips').innerHTML=STOPS.map((s,i)=>`<li><button class="chip" type="button" data-i="${i}" aria-label="Stop ${i+1}: ${s.n}" title="${s.n}" disabled>${i+1}</button></li>`).join('');
+
+function route(){
+ const h=location.hash.slice(1);page=PAGES.includes(h)?h:'home';
+ document.querySelectorAll('.page').forEach(p=>p.hidden=p.dataset.page!==page);
+ document.querySelectorAll('.tabs a').forEach(a=>a.dataset.to===page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+}
+addEventListener('hashchange',route);
+
+/* board */
+let cur=0,seen=0,busy=false;
+const PIPS={1:[4],2:[0,8],3:[0,4,8]};
+function die(n){const d=$('#die');d.innerHTML=Array.from({length:9},(_,i)=>`<i class="${PIPS[n].includes(i)?'on':''}"></i>`).join('');d.setAttribute('aria-label','Die showing '+n)}
+function show(i){
+ $('#stopNum').textContent=`Stop ${i+1} of ${STOPS.length}`;$('#stopName').textContent=STOPS[i].n;$('#stopText').textContent=STOPS[i].t;
+ document.querySelectorAll('.chip').forEach((c,j)=>{c.disabled=j>seen;c.classList.toggle('here',j===i)});
+}
+function sync(){const end=cur===LAST;$('#rollBtn').disabled=busy||end;$('#rollBtn').textContent=end?'You reached the cake':'Roll the die';$('#goCake').hidden=!end}
+$('#rollBtn').addEventListener('click',()=>{
+ if(busy||cur===LAST)return;busy=true;sync();
+ const n=1+Math.floor(Math.random()*3),d=$('#die');d.classList.remove('spin');void d.offsetWidth;d.classList.add('spin');
+ let k=0;const iv=setInterval(()=>{die(1+(k++%3));if(k>5){clearInterval(iv);die(n);const to=Math.min(cur+n,LAST);fx.move(cur,to,()=>{cur=to;seen=Math.max(seen,to);busy=false;show(cur);sync()})}},RM?1:80);
+});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b&&!b.disabled)show(+b.dataset.i)});
+$('#restart').addEventListener('click',()=>{if(busy)return;const from=cur;cur=0;seen=0;busy=true;sync();fx.move(from,0,()=>{busy=false;show(0);sync()})});
+
+/* wish */
+const lit=Array(CANDLES).fill(true);let partied=false;
+function wishUI(){
+ const n=lit.filter(Boolean).length;
+ $('#count').textContent=n?`${n} flame${n>1?'s':''} left`:'All out!';
+ $('#blowAll').hidden=!n;$('#relight').hidden=!!n;$('#done').hidden=!!n;
+ if(!n&&!partied){partied=true;fx.party()}
+}
+function blow(i){if(!lit[i])return;lit[i]=false;fx.flame(i,false);wishUI()}
+$('#blowAll').addEventListener('click',()=>lit.forEach((_,i)=>blow(i)));
+$('#relight').addEventListener('click',()=>{lit.fill(true);partied=false;for(let i=0;i<CANDLES;i++)fx.flame(i,true);wishUI()});
+
+/* music box: an original melody, played with Web Audio */
+const MEL=[[76,1],[79,1],[84,2],[83,1],[79,1],[81,2],[79,1],[76,1],[77,1],[76,1],[74,4],[74,1],[77,1],[81,2],[79,1],[77,1],[76,2],[74,1],[76,1],[79,1],[77,1],[76,4],[76,1],[79,1],[84,2],[86,1],[84,1],[83,2],[81,1],[79,1],[81,1],[83,1],[84,4],[88,1],[86,1],[84,1],[79,1],[81,1],[79,1],[76,1],[74,1],[72,6],[0,2]];
+const BASS={0:48,11:53,22:48,33:55,41:48};
+let ac=null,master=null,tick=null,nextT=0,step=0;
+function bell(m,t,len,vol){
+ const f=440*2**((m-69)/12),g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);g.connect(master);
+ [[1,1],[4,.12],[2.01,.25]].forEach(([mul,a])=>{const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.value=f*mul;og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+len+.05)});
+}
+function schedule(){while(nextT<ac.currentTime+.35){const [m,b]=MEL[step];if(m)bell(m,nextT,1.6,.16);if(BASS[step])bell(BASS[step],nextT,2.6,.1);nextT+=b*.3;step=(step+1)%MEL.length}}
+function music(on){
+ try{
+  if(on){
+   if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.55;const d=ac.createDelay(),fb=ac.createGain();d.delayTime.value=.3;fb.gain.value=.28;master.connect(ac.destination);master.connect(d);d.connect(fb);fb.connect(d);d.connect(ac.destination)}
+   ac.resume();nextT=ac.currentTime+.1;clearInterval(tick);tick=setInterval(schedule,90);
+  }else if(ac){clearInterval(tick);ac.suspend()}
+  $('#musicBtn').setAttribute('aria-pressed',String(on));
+ }catch(e){$('#musicBtn').hidden=true}
+}
+$('#musicBtn').addEventListener('click',()=>music($('#musicBtn').getAttribute('aria-pressed')!=='true'));
+$('#openBtn').addEventListener('click',()=>{
+ music(true);$('#openBtn').classList.add('open');
+ if(!PAGES.includes(location.hash.slice(1))||location.hash==='#home')location.hash='letter';
+ setTimeout(()=>{$('#intro').classList.add('gone');setTimeout(()=>$('#intro').hidden=true,650)},RM?0:650);
+});
+
+/* 3D world */
+function init3D(){
+ const T=THREE,lin=c=>new T.Color(c).convertSRGBToLinear();
+ let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+ const canvas=$('#scene');
+ const renderer=new T.WebGLRenderer({canvas,antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+ renderer.outputEncoding=T.sRGBEncoding;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ const scene=new T.Scene();
+ const camera=new T.PerspectiveCamera(40,1,.1,200);
+
+ /* chrome reflections from a little pink-and-purple studio */
+ const pm=new T.PMREMGenerator(renderer),env=new T.Scene();env.background=lin('#f3d6ff');
+ [['#ff2f8a',0,2,-12,34,10,1],['#7b3cff',12,3,0,1,12,34],['#ffffff',-12,5,0,1,8,22],['#fff2c4',0,14,0,24,1,24],['#47e3d3',0,-4,12,34,6,1],['#ff9ad0',0,-10,0,40,1,40]]
+  .forEach(([c,x,y,z,a,b,d])=>{const m=new T.Mesh(new T.BoxGeometry(a,b,d),new T.MeshBasicMaterial({color:lin(c).multiplyScalar(1.6),side:T.DoubleSide}));m.position.set(x,y,z);env.add(m)});
+ scene.environment=pm.fromScene(env,.02).texture;
+ const chrome=(c,r=.1)=>new T.MeshStandardMaterial({color:lin(c),metalness:1,roughness:r});
+ const mSilver=chrome('#ffffff'),mPink=chrome('#ffb0d4'),mLilac=chrome('#cdb8ff');
+
+ scene.add(new T.HemisphereLight(0xffffff,lin('#f4b8d6'),.75));
+ const sun=new T.DirectionalLight(0xffffff,1.15);sun.position.set(9,16,7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ const sc=sun.shadow.camera;sc.left=sc.bottom=-16;sc.right=sc.top=16;sc.near=1;sc.far=50;sun.shadow.bias=-.0005;sun.shadow.normalBias=.04;scene.add(sun);
+
+ const groundM=new T.MeshStandardMaterial({roughness:1,envMapIntensity:0});
+ const ground=new T.Mesh(new T.PlaneGeometry(200,200),groundM);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+ /* the pink road */
+ const P=[[-10,8],[-3,9],[3,7.6],[4.2,4.6],[0,3],[-6,3],[-9.2,.2],[-6,-2.3],[0,-2],[6,-1.2],[9.2,-4],[6.4,-7.6],[-1,-8.2],[-7.4,-8.4]].map(([x,z])=>new T.Vector3(x,0,z));
+ const curve=new T.CatmullRomCurve3(P,false,'centripetal');
+ const road=new T.Mesh(new T.TubeGeometry(curve,500,.85,10,false),new T.MeshStandardMaterial({color:lin('#e23d86'),roughness:.5}));
+ road.scale.y=.14;road.position.y=.1;road.receiveShadow=true;scene.add(road);
+ const dummy=new T.Object3D(),NT=150;
+ const ticks=new T.InstancedMesh(new T.BoxGeometry(1.05,.03,.09),new T.MeshStandardMaterial({color:lin('#ffe6f2'),roughness:.6}),NT);
+ for(let i=0;i<NT;i++){const t=(i+.5)/NT,p=curve.getPointAt(t),g=curve.getTangentAt(t);dummy.position.set(p.x,.235,p.z);dummy.lookAt(p.x+g.x,.235,p.z+g.z);dummy.updateMatrix();ticks.setMatrixAt(i,dummy.matrix)}
+ scene.add(ticks);
+
+ const draws=[];
+ function label(txt,size,color){
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;
+  const draw=()=>{g.clearRect(0,0,256,256);g.fillStyle=color;g.font=`${size}px "Permanent Marker", cursive`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,128,134);tex.needsUpdate=true};
+  draw();draws.push(draw);
+  const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;return m;
+ }
+ if(document.fonts)document.fonts.ready.then(()=>draws.forEach(d=>d()));
+ const stopPos=ST.map(t=>curve.getPointAt(t));
+ stopPos.forEach((p,i)=>{
+  const big=i===0||i===LAST,r=big?1.55:.55;
+  const disc=new T.Mesh(new T.CylinderGeometry(r,r,big?.22:.12,48),new T.MeshStandardMaterial({color:lin(big?'#e23d86':'#fff3f9'),roughness:.4}));
+  disc.position.set(p.x,big?.14:.26,p.z);disc.receiveShadow=true;scene.add(disc);
+  if(i===0){const l=label('START',64,'#ffffff');l.scale.setScalar(2.6);l.position.set(p.x,.26,p.z);scene.add(l)}
+  else if(!big){const l=label(String(i+1),150,'#e23d86');l.scale.setScalar(.95);l.position.set(p.x,.325,p.z);scene.add(l)}
+ });
+
+ /* scenery */
+ const keep=[],samples=curve.getSpacedPoints(260),cakeP=stopPos[LAST],LAKE={x:-3.5,z:5.9};
+ function free(x,z,r){
+  for(const p of samples)if((p.x-x)**2+(p.z-z)**2<r*r)return false;
+  if(((x-LAKE.x)/2.7)**2+((z-LAKE.z)/1.9)**2<1)return false;
+  if((x-cakeP.x)**2+(z-cakeP.z)**2<9)return false;
+  for(const k of keep)if((k.x-x)**2+(k.z-z)**2<k.r*k.r)return false;
+  return !(x>6.4&&z>2.6&&z<9.5);
+ }
+ function spotNear(p,r){for(let d=2;d<5;d+=.4)for(let a=0;a<16;a++){const x=p.x+Math.cos(a/16*Math.PI*2)*d,z=p.z+Math.sin(a/16*Math.PI*2)*d;if(free(x,z,r)){keep.push({x,z,r:r+.6});return {x,z}}}return {x:p.x+3,z:p.z+3}}
+ /* plushie bear (original) near START */
+ function plush(){
+  const g=new T.Group(),fur=new T.MeshStandardMaterial({color:lin('#c9a7ff'),roughness:.95,envMapIntensity:.3}),pk=new T.MeshStandardMaterial({color:lin('#ff9cc8'),roughness:.9,envMapIntensity:.3}),
+   cr=new T.MeshStandardMaterial({color:lin('#fff1f7'),roughness:.95,envMapIntensity:.3}),dk=new T.MeshStandardMaterial({color:lin('#2a1035'),roughness:.25});
+  const S=(r,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=new T.Mesh(new T.SphereGeometry(r,28,20),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;g.add(o);return o};
+  S(.55,fur,0,.55,0,1,1.05,.9);S(.3,cr,0,.55,.4,1,1.1,.5);S(.45,fur,0,1.3,0);
+  S(.16,fur,-.34,1.66,0);S(.16,fur,.34,1.66,0);S(.08,pk,-.34,1.66,.1);S(.08,pk,.34,1.66,.1);
+  S(.17,cr,0,1.2,.38,1,.8,.7);S(.055,dk,0,1.26,.5);S(.05,dk,-.16,1.4,.4);S(.05,dk,.16,1.4,.4);
+  S(.07,pk,-.27,1.22,.34,1,.6,.5);S(.07,pk,.27,1.22,.34,1,.6,.5);
+  S(.18,fur,-.55,.7,.12,1,1.4,1).rotation.z=.5;S(.18,fur,.55,.7,.12,1,1.4,1).rotation.z=-.5;
+  S(.2,fur,-.28,.15,.32,1,.8,1.2);S(.2,fur,.28,.15,.32,1,.8,1.2);
+  S(.12,mPink,.12,1.74,.14,1.3,.7,.5);S(.12,mPink,.36,1.68,.14,1.3,.7,.5);S(.06,mPink,.24,1.71,.18);
+  return g;
+ }
+ const bear=plush(),bp0=spotNear(stopPos[0],1.2);bear.position.set(bp0.x,0,bp0.z);bear.scale.setScalar(1.15);bear.rotation.y=Math.PI/4;scene.add(bear);
+ /* dark chocolate bar near stop 2 */
+ const choc=new T.Group(),cM=new T.MeshStandardMaterial({color:lin('#3b2219'),roughness:.35,envMapIntensity:.6});
+ const slab=new T.Mesh(new T.BoxGeometry(1.7,.16,.95),cM);slab.position.y=.08;slab.castShadow=true;choc.add(slab);
+ for(let i=0;i<4;i++)for(let j=0;j<2;j++){const q=new T.Mesh(new T.BoxGeometry(.32,.08,.36),cM);q.position.set(-.6+i*.4,.2,-.21+j*.42);q.castShadow=true;if(i<3)choc.add(q)}
+ const foil=new T.Mesh(new T.BoxGeometry(.62,.26,1.02),new T.MeshStandardMaterial({color:lin('#ff5ea4'),metalness:.5,roughness:.3}));foil.position.set(.58,.13,0);foil.castShadow=true;choc.add(foil);
+ const cp=spotNear(stopPos[1],1.1);choc.position.set(cp.x,.02,cp.z);choc.rotation.y=.6;choc.scale.setScalar(1.2);scene.add(choc);
+ const M=(c,r=.5,m=0)=>new T.MeshStandardMaterial({color:lin(c),roughness:r,metalness:m});
+ const add=(g,geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const o=new T.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;g.add(o);return o};
+ const place=(g,i,r,ry)=>{const p=spotNear(stopPos[i],r);g.position.set(p.x,0,p.z);g.rotation.y=ry;scene.add(g)};
+ /* nail art studio */
+ const nail=new T.Group();
+ add(nail,new T.CylinderGeometry(.7,.7,.08,40),M('#fff1f7'),0,.75,0);add(nail,new T.CylinderGeometry(.07,.12,.75,12),mSilver,0,.37,0);
+ ['#ff5ea4','#b892ff','#7fe0d6','#ffd25e','#ff8a5b','#3fbf6f'].forEach((c,i)=>{const a=i/6*Math.PI*2,x=Math.cos(a)*.42,z=Math.sin(a)*.42;add(nail,new T.CylinderGeometry(.08,.09,.2,16),M(c,.15,.1),x,.89,z);add(nail,new T.CylinderGeometry(.035,.04,.14,12),mSilver,x,1.06,z)});
+ add(nail,new T.CylinderGeometry(.34,.4,.8,32),M('#ff5ea4',.12,.15),1.15,.4,.2);add(nail,new T.CylinderGeometry(.14,.14,.12,20),M('#ff5ea4',.12,.15),1.15,.86,.2);add(nail,new T.CylinderGeometry(.11,.13,.62,20),mSilver,1.15,1.22,.2);
+ place(nail,2,1.5,.6);
+ /* hair try-on salon */
+ const hair=new T.Group();
+ add(hair,new T.CylinderGeometry(.05,.07,1.3,10),mSilver,0,.65,0);add(hair,new T.CylinderGeometry(.35,.4,.06,24),mSilver,0,.03,0);
+ add(hair,new T.TorusGeometry(.55,.08,16,60),mPink,0,1.75,0);add(hair,new T.CylinderGeometry(.5,.5,.03,48),chrome('#ffffff',0),0,1.75,0,Math.PI/2);
+ add(hair,new T.CylinderGeometry(.32,.3,.12,28),M('#cbb3ff',.6),0,.5,.95);add(hair,new T.CylinderGeometry(.05,.05,.45,10),mSilver,0,.24,.95);
+ add(hair,new T.SphereGeometry(.13,16,12),mLilac,-.2,2.38,0,0,0,0).scale.set(1.3,.7,.5);add(hair,new T.SphereGeometry(.13,16,12),mLilac,.2,2.38,0).scale.set(1.3,.7,.5);add(hair,new T.SphereGeometry(.07,12,10),mLilac,0,2.38,.02);
+ place(hair,3,1.4,.5);
+ /* green motorbike + pink cardigan on a rack */
+ const ride=new T.Group(),green=M('#3fbf6f',.3,.35),tyre=M('#2a1035',.8);
+ [-.55,.55].forEach(x=>{add(ride,new T.TorusGeometry(.26,.09,12,32),tyre,x,.35,0);add(ride,new T.CylinderGeometry(.12,.12,.13,16),mSilver,x,.35,0,Math.PI/2)});
+ add(ride,new T.BoxGeometry(.95,.26,.3),green,0,.6,0);add(ride,new T.SphereGeometry(.22,20,14),green,.15,.82,0).scale.set(1.4,.7,.8);
+ add(ride,new T.BoxGeometry(.5,.1,.3),M('#2a1035',.6),-.25,.8,0);add(ride,new T.CylinderGeometry(.04,.04,.8,10),mSilver,.5,.72,0,0,0,.3);
+ add(ride,new T.CylinderGeometry(.035,.035,.62,10),mSilver,.4,1.08,0,Math.PI/2);add(ride,new T.SphereGeometry(.09,14,10),new T.MeshBasicMaterial({color:lin('#fff2a8')}),.6,.9,0);
+ add(ride,new T.SphereGeometry(.22,18,14),M('#ff8fc0',.35),-.25,1.0,0).scale.set(1,.8,1);
+ const knit=M('#ff8fc0',.95);
+ add(ride,new T.CylinderGeometry(.03,.03,1.7,8),mSilver,-.6,.85,1);add(ride,new T.CylinderGeometry(.03,.03,1.7,8),mSilver,.6,.85,1);add(ride,new T.CylinderGeometry(.025,.025,1.3,8),mSilver,0,1.68,1,0,0,Math.PI/2);
+ add(ride,new T.TorusGeometry(.2,.02,8,24,Math.PI),mSilver,0,1.42,1);
+ add(ride,new T.BoxGeometry(.62,.75,.16),knit,0,1.02,1);add(ride,new T.CylinderGeometry(.09,.08,.68,12),knit,-.4,1.06,1,0,0,.12);add(ride,new T.CylinderGeometry(.09,.08,.68,12),knit,.4,1.06,1,0,0,-.12);
+ add(ride,new T.BoxGeometry(.02,.75,.17),M('#e23d86',.9),0,1.02,1);[0,1,2,3].forEach(k=>add(ride,new T.SphereGeometry(.03,8,6),M('#ffffff',.3),.05,.75+k*.17,1.09));
+ place(ride,4,1.6,.7);
+ /* movie night den: horror weekends + Marvel marathons */
+ const den=new T.Group();
+ add(den,new T.BoxGeometry(1.4,.85,.08),M('#120a1e',.3),0,1.05,0);add(den,new T.PlaneGeometry(1.28,.72),new T.MeshBasicMaterial({color:lin('#7b4bd8')}),0,1.05,.045);
+ add(den,new T.CylinderGeometry(.04,.04,.62,8),mSilver,0,.31,0);add(den,new T.BoxGeometry(.6,.04,.3),mSilver,0,.02,0);
+ const sofa=M('#b892ff',.85);add(den,new T.BoxGeometry(1.4,.32,.6),sofa,0,.26,1.3);add(den,new T.BoxGeometry(1.4,.5,.16),sofa,0,.58,1.55);add(den,new T.BoxGeometry(.16,.45,.6),sofa,-.72,.4,1.3);add(den,new T.BoxGeometry(.16,.45,.6),sofa,.72,.4,1.3);
+ add(den,new T.CylinderGeometry(.13,.1,.24,16),M('#ffffff',.6),.3,.54,1.25);add(den,new T.SphereGeometry(.12,10,8),M('#ffe8a3',.9),.3,.68,1.25).scale.y=.6;
+ const ghost=new T.Group();add(ghost,new T.SphereGeometry(.28,20,14),M('#ffffff',.4),0,0,0);add(ghost,new T.CylinderGeometry(.28,.32,.4,20,1,true),M('#ffffff',.4),0,-.2,0);
+ add(ghost,new T.SphereGeometry(.045,8,6),M('#2a1035',.3),-.1,.04,.25);add(ghost,new T.SphereGeometry(.045,8,6),M('#2a1035',.3),.1,.04,.25);ghost.position.set(.75,1.9,.2);den.add(ghost);
+ place(den,6,1.6,.8);
+ const treeM=new T.MeshStandardMaterial({roughness:.85,flatShading:true}),NTR=72;
+ const trees=new T.InstancedMesh(new T.ConeGeometry(.42,1.25,7),treeM,NTR);trees.castShadow=true;
+ const trunks=new T.InstancedMesh(new T.CylinderGeometry(.07,.09,.3,6),new T.MeshStandardMaterial({color:lin('#9a6b5c')}),NTR);
+ let placed=0,tries=0;
+ while(placed<NTR&&tries++<5000){
+  const x=-13+rnd()*26,z=-11.5+rnd()*23;if(!free(x,z,1.45))continue;const s=.7+rnd()*.7;
+  dummy.rotation.set(0,0,0);dummy.position.set(x,.3+.625*s,z);dummy.scale.set(s,s,s);dummy.updateMatrix();trees.setMatrixAt(placed,dummy.matrix);
+  dummy.position.set(x,.15,z);dummy.scale.set(s,1,s);dummy.updateMatrix();trunks.setMatrixAt(placed,dummy.matrix);placed++;
+ }
+ trees.count=trunks.count=placed;scene.add(trees,trunks);
+ const lake=new T.Mesh(new T.CylinderGeometry(1,1,.06,64),new T.MeshStandardMaterial({color:lin('#8fb0ff'),metalness:.4,roughness:.12}));
+ lake.scale.set(2.2,1,1.4);lake.position.set(LAKE.x,.04,LAKE.z);scene.add(lake);
+
+ /* chrome crystal palms */
+ const spinners=[],leafGeo=new T.ConeGeometry(.06,1,6);leafGeo.translate(0,.5,0);
+ for(let i=0;i<7;i++){
+  const x=7+rnd()*4.5,z=3.2+rnd()*5.8,h=1.4+rnd()*1.3;
+  const stem=new T.Mesh(new T.CylinderGeometry(.05,.08,h,8),mSilver);stem.position.set(x,h/2,z);stem.castShadow=true;scene.add(stem);
+  const top=new T.Group();top.position.set(x,h,z);
+  const gem=new T.Mesh(new T.OctahedronGeometry(.28),mLilac);gem.scale.y=1.5;top.add(gem);
+  for(let k=0;k<6;k++){const pv=new T.Group();pv.rotation.y=k*Math.PI/3;const leaf=new T.Mesh(leafGeo,mPink);leaf.rotation.z=-1.15;pv.add(leaf);top.add(pv)}
+  scene.add(top);spinners.push(top);
+ }
+
+ /* floating futuristic shapes */
+ function heartGeo(){const s=new T.Shape();s.moveTo(0,-1);s.bezierCurveTo(-.25,-.75,-1.2,-.2,-1.2,.45);s.bezierCurveTo(-1.2,1.05,-.45,1.25,0,.7);s.bezierCurveTo(.45,1.25,1.2,1.05,1.2,.45);s.bezierCurveTo(1.2,-.2,.25,-.75,0,-1);
+  const g=new T.ExtrudeGeometry(s,{depth:.45,bevelEnabled:true,bevelThickness:.18,bevelSize:.14,bevelSegments:6,curveSegments:24});g.center();return g}
+ function starGeo(){const s=new T.Shape();for(let i=0;i<10;i++){const r=i%2?.45:1.1,a=i/10*Math.PI*2+Math.PI/2,x=Math.cos(a)*r,y=Math.sin(a)*r;i?s.lineTo(x,y):s.moveTo(x,y)}s.closePath();
+  const g=new T.ExtrudeGeometry(s,{depth:.3,bevelEnabled:true,bevelThickness:.12,bevelSize:.1,bevelSegments:4});g.center();return g}
+ const floaters=[];
+ function float(mesh,x,y,z,spd){mesh.position.set(x,y,z);mesh.castShadow=true;scene.add(mesh);floaters.push({m:mesh,y,spd,ph:rnd()*6})}
+ float(new T.Mesh(new T.TorusKnotGeometry(.85,.26,200,28),mPink),2,6.2,-12,.7);
+ const blob=new T.Mesh(new T.IcosahedronGeometry(1.25,10),mLilac);float(blob,-10.5,4.4,-3,.5);
+ float(new T.Mesh(starGeo(),mSilver),3.5,5.4,-5.2,.9);
+ const bigHeart=new T.Mesh(heartGeo(),mPink);bigHeart.scale.setScalar(.9);float(bigHeart,-1.5,6,5.5,.6);
+ for(let i=0;i<6;i++)float(new T.Mesh(new T.OctahedronGeometry(.3),i%2?mSilver:mLilac),(rnd()-.5)*22,2.6+rnd()*4.5,(rnd()-.5)*18,1+rnd());
+ const bp=blob.geometry.attributes.position,base=bp.array.slice();
+ function wobble(t){for(let i=0;i<bp.count;i++){const x=base[i*3],y=base[i*3+1],z=base[i*3+2],k=1+.16*Math.sin(x*2.6+t*1.3)*Math.sin(y*2.4+t*1.1)*Math.sin(z*2.2+t*.9);bp.array[i*3]=x*k;bp.array[i*3+1]=y*k;bp.array[i*3+2]=z*k}bp.needsUpdate=true;blob.geometry.computeVertexNormals()}
+ wobble(0);
+
+ /* token */
+ const token=new T.Mesh(heartGeo(),mSilver);token.scale.setScalar(.36);token.castShadow=true;scene.add(token);
+ function placeToken(t,hop){const p=curve.getPointAt(t);token.position.set(p.x,.78+hop,p.z)}
+ placeToken(0,0);
+ let mv=null;
+ fx.move=(a,b,done)=>{mv={t0:ST[a],t1:ST[b],hops:Math.max(1,Math.abs(b-a)),s:performance.now(),d:RM?1:500+650*Math.abs(b-a),done}};
+
+ /* cake at the finish */
+ const cake=new T.Group();cake.position.set(cakeP.x,.25,cakeP.z);scene.add(cake);
+ function tier(r,h,y,c,rim){const m=new T.Mesh(new T.CylinderGeometry(r,r,h,56),new T.MeshStandardMaterial({color:lin(c),roughness:.55}));m.position.y=y;m.castShadow=m.receiveShadow=true;cake.add(m);
+  const t=new T.Mesh(new T.TorusGeometry(r,.055,12,80),rim);t.rotation.x=Math.PI/2;t.position.y=y+h/2;cake.add(t)}
+ tier(1.15,.55,.275,'#ff8fc0',mSilver);tier(.85,.5,.8,'#cbb3ff',mPink);tier(.58,.42,1.26,'#fff1f7',mLilac);
+ const topY=1.47,flames=[],hits=[],flameM=new T.MeshBasicMaterial({color:lin('#ffd25e')}),hitM=new T.MeshBasicMaterial({visible:false});
+ for(let i=0;i<CANDLES;i++){
+  const a=i/CANDLES*Math.PI*2,x=Math.cos(a)*.34,z=Math.sin(a)*.34;
+  const c=new T.Mesh(new T.CylinderGeometry(.045,.045,.42,12),i%2?mPink:mLilac);c.position.set(x,topY+.21,z);cake.add(c);
+  const f=new T.Mesh(new T.SphereGeometry(.07,14,10),flameM);f.position.set(x,topY+.53,z);f.scale.y=1.7;cake.add(f);flames.push(f);
+  const h=new T.Mesh(new T.SphereGeometry(.22,8,6),hitM);h.position.set(x,topY+.42,z);h.userData.i=i;cake.add(h);hits.push(h);
+ }
+ const glow=new T.PointLight(lin('#ffb766'),1.4,7,2);glow.position.set(0,topY+1,0);cake.add(glow);
+ fx.flame=(i,on)=>{flames[i].visible=on;glow.intensity=1.4*flames.filter(f=>f.visible).length/CANDLES};
+ const rings=[[1.7,mSilver],[2.05,mLilac],[2.4,mPink]].map(([r,m])=>{const t=new T.Mesh(new T.TorusGeometry(r,.04,12,100),m);t.position.set(cakeP.x,4.1,cakeP.z);t.rotation.x=Math.PI/2;scene.add(t);return t});
+
+ /* confetti */
+ const NC=260,conf=new T.InstancedMesh(new T.PlaneGeometry(.09,.16),new T.MeshBasicMaterial({side:T.DoubleSide}),NC);conf.visible=false;scene.add(conf);
+ const pal=['#e23d86','#b892ff','#ffffff','#ffd25e','#7fe0d6'].map(lin),cv=[];
+ for(let i=0;i<NC;i++){conf.setColorAt(i,pal[i%pal.length]);cv.push({p:new T.Vector3(),v:new T.Vector3(),r:new T.Euler(),s:new T.Vector3()})}
+ conf.instanceColor.needsUpdate=true;
+ let confT=-1;
+ fx.party=()=>{const o=cake.position.clone();o.y+=1.9;cv.forEach(c=>{c.p.copy(o);c.v.set((rnd()-.5)*5,3+rnd()*4,(rnd()-.5)*5);c.r.set(rnd()*6,rnd()*6,rnd()*6);c.s.set(rnd()*8-4,rnd()*8-4,rnd()*8-4)});confT=0;conf.visible=true};
+
+ /* glitter */
+ const sp=document.createElement('canvas');sp.width=sp.height=64;
+ {const g=sp.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.moveTo(32,0);g.quadraticCurveTo(36,28,64,32);g.quadraticCurveTo(36,36,32,64);g.quadraticCurveTo(28,36,0,32);g.quadraticCurveTo(28,28,32,0);g.fill()}
+ const NG=520,gp=new Float32Array(NG*3);for(let i=0;i<NG;i++){gp[i*3]=(rnd()-.5)*30;gp[i*3+1]=.6+rnd()*9;gp[i*3+2]=(rnd()-.5)*26}
+ const gGeo=new T.BufferGeometry();gGeo.setAttribute('position',new T.BufferAttribute(gp,3));
+ const gMat=new T.PointsMaterial({size:.32,map:new T.CanvasTexture(sp),transparent:true,depthWrite:false});
+ const glitter=new T.Points(gGeo,gMat);scene.add(glitter);
+
+ /* theme, size, input */
+ const probe=$('#probe');
+ const cssCol=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+ function theme(){
+  const bg=cssCol('--bg'),dark=new T.Color(bg).getHSL({h:0,s:0,l:0}).l<.4;
+  renderer.setClearColor(new T.Color(bg));scene.fog=new T.Fog(lin(bg),34,75);
+  groundM.color.copy(lin(bg)).multiplyScalar(dark?.7:.55);treeM.color.copy(lin(cssCol('--tree')));
+  gMat.color.copy(dark?new T.Color(0xffffff):lin('#ff5aa8'));
+ }
+ theme();
+ new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+ function size(){
+  const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<760?50:40;
+  if(w<760)camera.setViewOffset(w,h,0,h*.22,w,h);else camera.setViewOffset(w,h,-Math.min(240,w*.17),0,w,h);
+  camera.updateProjectionMatrix();
+ }
+ size();addEventListener('resize',size);
+ const ray=new T.Raycaster(),ptr=new T.Vector2();
+ const pick=e=>{ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ptr,camera);const hit=ray.intersectObjects(hits)[0];return hit&&lit[hit.object.userData.i]?hit.object.userData.i:-1};
+ canvas.addEventListener('pointerdown',e=>{if(page!=='wish')return;const i=pick(e);if(i>=0)blow(i)});
+ canvas.addEventListener('pointermove',e=>{canvas.style.cursor=page==='wish'&&pick(e)>=0?'pointer':''});
+
+ /* loop */
+ const clock=new T.Clock(),camPos=new T.Vector3(18,17,17),look=new T.Vector3(),wantP=new T.Vector3(),wantL=new T.Vector3(),off=new T.Vector3();
+ let orbit=.75,el=0;
+ function frame(){
+  const dt=Math.min(clock.getDelta(),.05),now=performance.now();if(!RM)el+=dt;
+  if(page==='home'||page==='letter'){if(!RM)orbit+=dt*.05;wantP.set(Math.cos(orbit)*25,17,Math.sin(orbit)*25);wantL.set(0,0,0)}
+  else if(page==='board'){wantL.copy(token.position);wantP.copy(token.position).add(off.set(6,8,9))}
+  else{wantL.copy(cake.position).add(off.set(0,1.2,0));wantP.copy(cake.position).add(off.set(5.2,4.3,6.8))}
+  const k=RM?1:1-Math.exp(-dt*2.4);camPos.lerp(wantP,k);look.lerp(wantL,k);camera.position.copy(camPos);camera.lookAt(look);
+  if(mv){const p=Math.min(1,(now-mv.s)/mv.d),e=p<.5?2*p*p:1-((-2*p+2)**2)/2;placeToken(mv.t0+(mv.t1-mv.t0)*e,Math.abs(Math.sin(p*Math.PI*mv.hops))*.55);if(p>=1){const d=mv.done;mv=null;d()}}
+  if(!RM){
+   floaters.forEach(f=>{f.m.position.y=f.y+Math.sin(el*f.spd+f.ph)*.35;f.m.rotation.y=el*f.spd*.6+f.ph;f.m.rotation.x=Math.sin(el*.5+f.ph)*.3});
+   wobble(el);spinners.forEach((s,i)=>s.rotation.y=el*.4+i);
+   rings.forEach((r,i)=>{r.rotation.x=Math.PI/2+Math.sin(el*.6+i*2)*.35;r.rotation.y=Math.cos(el*.5+i)*.3});
+   token.rotation.y=el*1.4;ghost.position.y=1.9+Math.sin(el*1.6)*.15;ghost.rotation.y=Math.sin(el*.8)*.5;flames.forEach((f,i)=>f.scale.y=1.7+Math.sin(el*18+i*2)*.18);
+   glitter.rotation.y=el*.02;gMat.size=.3+Math.sin(el*2)*.06;
+  }
+  if(confT>=0){
+   confT+=dt;
+   cv.forEach((c,i)=>{c.v.y-=6*dt;c.v.multiplyScalar(.985);c.p.addScaledVector(c.v,dt);if(c.p.y<.12){c.p.y=.12;c.v.set(0,0,0)}else{c.r.x+=c.s.x*dt;c.r.y+=c.s.y*dt;c.r.z+=c.s.z*dt}
+    dummy.position.copy(c.p);dummy.rotation.copy(c.r);dummy.scale.setScalar(1);dummy.updateMatrix();conf.setMatrixAt(i,dummy.matrix)});
+   conf.instanceMatrix.needsUpdate=true;if(confT>7){confT=-1;conf.visible=false}
+  }
+  renderer.render(scene,camera);requestAnimationFrame(frame);
+ }
+ frame();
+}
+
+route();die(1);show(0);sync();wishUI();
+if(window.THREE){try{init3D()}catch(err){console.error(err);document.body.classList.add('no3d')}}else document.body.classList.add('no3d');
+}
+</script>
+</body>
+</html>
